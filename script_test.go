@@ -2835,6 +2835,25 @@ func ExamplePipe_WithContext() {
 	// cancelled
 }
 
+func ExamplePipe_WithError() {
+	_, err := script.Echo("hello").WithError(errors.New("failed")).String()
+	fmt.Println(err)
+	// Output:
+	// failed
+}
+
+func ExamplePipe_WithHTTPClient() {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, "hello")
+	}))
+	defer ts.Close()
+
+	client := &http.Client{Timeout: time.Second}
+	script.NewPipe().WithHTTPClient(client).Get(ts.URL).Stdout()
+	// Output:
+	// hello
+}
+
 func ExamplePipe_WithStderr() {
 	buf := new(bytes.Buffer)
 	script.NewPipe().WithStderr(buf).ExecCommand("go").Wait()
